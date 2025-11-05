@@ -10,7 +10,7 @@
 
 ### 1. Clone the project
 ```bash
-git git@github.com:sotatek-dev/jaree-python.git
+git clone git@github.com:sotatek-dev/jaree-python.git
 cd jaree-python
 ```
 
