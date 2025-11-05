@@ -10,8 +10,8 @@
 
 ### 1. Clone the project
 ```bash
-git clone https://github.com/<your-repo>.git
-cd <your-project-folder>
+git git@github.com:sotatek-dev/jaree-python.git
+cd jaree-python
 ```
 
 
