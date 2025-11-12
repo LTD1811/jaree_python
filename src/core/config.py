@@ -17,5 +17,7 @@ class Settings(CustomBaseSettings):
     CORS_ORIGINS_REGEX: str | None = None
     CORS_HEADERS: list[str] = ["*"]
 
+    QDRANT_URL: str
+
 
 settings = Settings()
