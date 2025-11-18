@@ -1,5 +1,7 @@
 import tempfile
 
+from markitdown import MarkItDown
+from openai import OpenAI
 from pdf2image import convert_from_path
 
 from src.core.config import settings
@@ -13,8 +15,6 @@ def score(*, prompt: str):
 def ocr_pdf(*, pdf_path: str):
     with tempfile.TemporaryDirectory() as tmp_folder:
         import os
-
-        # name_without_ext = os.path.splitext(os.path.basename(pdf_path))[0]
 
         convert_from_path(
             pdf_path, output_folder=tmp_folder, fmt="png", output_file="parsed_image_"
@@ -30,8 +30,6 @@ def ocr_pdf(*, pdf_path: str):
                 f"\n\n\n =============== page {index + 1} ============== \n\n\n"
             )
             file_path = os.path.join(tmp_folder, filename)
-            from markitdown import MarkItDown
-            from openai import OpenAI
 
             client = OpenAI(api_key=settings.OPENAI_API_KEY)
             md = MarkItDown(
@@ -43,10 +41,5 @@ def ocr_pdf(*, pdf_path: str):
             print(result.text_content)
 
             pdf_string += result.text_content
-
-        # with open(
-        #     f"output/markitdown/{name_without_ext}.txt", "w", encoding="utf-8"
-        # ) as f:
-        #     f.write(pdf_string)
 
         return pdf_string

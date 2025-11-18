@@ -1,4 +1,5 @@
 import fastapi
+import uvicorn
 from starlette.middleware.cors import CORSMiddleware
 
 from src.core.config import settings
@@ -24,15 +25,4 @@ async def health_check():
 
 
 if __name__ == "__main__":
-    # import os
-
-    # folder_path = "data/pitch"
-    # pdf_files = [f for f in os.listdir(folder_path) if f.lower().endswith(".pdf")]
-
-    # for pdf in pdf_files:
-    #     pdf_path = os.path.join(folder_path, pdf)
-
-    #     ocr_pdf(pdf_path=pdf_path)
-    import uvicorn
-
     uvicorn.run("src.main:app", host="0.0.0.0", port=8000, reload=True)
