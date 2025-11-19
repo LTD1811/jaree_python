@@ -51,12 +51,12 @@ E. Compliance & Documentation
 SCORING RULES
 ----------------------------------------------------
 
-Category Score = (earned points / total points) × 100
-Overall Score = (total earned / total possible) × 100
+Category Score = (earned points / total points) x 100
+Overall Score = (total earned / total possible) x 100
 
 Decision:
 - Auto-Approved: ≥ 90%
-- Review Required: 60–89%
+- Review Required: 60-89%
 - Rejected: < 60% OR any critical KYC mismatch
 
 ----------------------------------------------------
@@ -79,7 +79,7 @@ Return EXACTLY this JSON structure:
     "Item 2"
   ],
   "final_decision": "Auto-Approved | Review Required | Rejected",
-  "decision_reason": "2–4 sentence explanation"
+  "decision_reason": "2-4 sentence explanation"
 }
 
 DO NOT add text outside JSON.
@@ -132,12 +132,12 @@ C. Verification & Digital Footprint
 SCORING RULES
 ====================================================
 
-Category Score = (earned points / total points) × 100  
-Overall Score = (total earned / total possible) × 100  
+Category Score = (earned points / total points) x 100
+Overall Score = (total earned / total possible) x 100
 
 Decision:
 - Auto-Approved: ≥ 90%
-- Review Required: 60–89%
+- Review Required: 60-89%
 - Rejected: < 60% OR fails accreditation OR any critical verification mismatch
 
 ====================================================
@@ -162,10 +162,10 @@ Return EXACTLY this JSON structure:
     "Item 2"
   ],
   "final_decision": "Auto-Approved | Review Required | Rejected",
-  "decision_reason": "2–4 sentence explanation"
+  "decision_reason": "2-4 sentence explanation"
 }
 
-DO NOT add any explanation outside JSON.  
-DO NOT include extra text.  
+DO NOT add any explanation outside JSON.
+DO NOT include extra text.
 Only return the JSON object.
 """

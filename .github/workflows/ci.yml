@@ -1,0 +1,157 @@
+name: Jaree Python CI
+
+on:
+  pull_request:
+    branches: [ main, production, staging, develop ]
+
+jobs:
+  code-quality:
+    name: Code Quality Check
+    runs-on: self-hosted
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        version: "latest"
+        enable-cache: true
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      run: uv sync
+
+    - name: Run Ruff linting
+      run: |
+        uv run ruff check . --output-format=github
+      continue-on-error: false
+
+    - name: Run Ruff formatting check
+      run: |
+        uv run ruff format --check .
+      continue-on-error: false
+
+    - name: Run type checking with mypy
+      run: |
+        uv run mypy src --ignore-missing-imports --strict-optional
+      continue-on-error: true
+
+  security:
+    name: Security & Code Smell Detection
+    runs-on: self-hosted
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        version: "latest"
+        enable-cache: true
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      run: uv sync
+
+    - name: Install security & analysis tools
+      run: |
+        uv pip install bandit[toml] radon safety
+
+    - name: Run Bandit security scan
+      run: |
+        uv run bandit -r src -f json -o bandit-report.json
+        uv run bandit -r src
+      continue-on-error: true
+
+    - name: Run Radon complexity analysis
+      run: |
+        echo "=== Cyclomatic Complexity ==="
+        uv run radon cc src -a -nb
+        echo ""
+        echo "=== Maintainability Index ==="
+        uv run radon mi src -nb
+      continue-on-error: true
+
+    - name: Check for dependency vulnerabilities
+      run: |
+        uv run safety check --json
+      continue-on-error: true
+
+
+  test:
+    name: Run Tests
+    runs-on: self-hosted
+    if: ${{ inputs.run_full_tests }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        version: "latest"
+        enable-cache: true
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      run: uv sync
+
+    - name: Install pytest
+      run: |
+        uv pip install pytest pytest-cov pytest-asyncio
+
+    - name: Run tests with coverage
+      run: |
+        uv run pytest tests/ --cov=src --cov-report=xml --cov-report=html --cov-report=term
+      continue-on-error: true
+
+#   docker-build:
+#     name: Docker Build Test
+#     runs-on: self-hosted
+    
+#     steps:
+#     - name: Checkout code
+#       uses: actions/checkout@v4
+
+#     - name: Set up Docker Buildx
+#       uses: docker/setup-buildx-action@v3
+
+#     - name: Build Docker image
+#       run: |
+#         docker build -t jaree-python:test .
+
+  summary:
+    name: CI Summary
+    runs-on: self-hosted
+    # needs: [code-quality, security, test, docker-build]
+    needs: [code-quality, security, test]
+    if: always()
+    
+    steps:
+    - name: Check CI status
+      run: |
+        if [ "${{ needs.code-quality.result }}" == "failure" ]; then
+          echo "❌ Code quality checks failed"
+          exit 1
+        fi
+        # if [ "${{ needs.docker-build.result }}" == "failure" ]; then
+        #   echo "❌ Docker build failed"
+        #   exit 1
+        # fi
+        echo "✅ CI pipeline completed successfully"

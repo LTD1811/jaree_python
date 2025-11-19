@@ -1,5 +1,7 @@
 import tempfile
+from pathlib import Path
 
+from loguru import logger
 from markitdown import MarkItDown
 from openai import OpenAI
 from pdf2image import convert_from_path
@@ -14,22 +16,19 @@ def score(*, prompt: str):
 
 def ocr_pdf(*, pdf_path: str):
     with tempfile.TemporaryDirectory() as tmp_folder:
-        import os
-
         convert_from_path(
             pdf_path, output_folder=tmp_folder, fmt="png", output_file="parsed_image_"
         )
 
         pdf_string = ""
 
-        filenames = sorted(os.listdir(tmp_folder))
+        tmp_path = Path(tmp_folder)
+        filenames = sorted([f.name for f in tmp_path.iterdir()])
 
         # open and loop all paths in local_path
         for index, filename in enumerate(filenames):
-            pdf_string += (
-                f"\n\n\n =============== page {index + 1} ============== \n\n\n"
-            )
-            file_path = os.path.join(tmp_folder, filename)
+            pdf_string += f"\n\n\n =============== page {index + 1} ============== \n\n\n"
+            file_path = tmp_path / filename
 
             client = OpenAI(api_key=settings.OPENAI_API_KEY)
             md = MarkItDown(
@@ -37,8 +36,8 @@ def ocr_pdf(*, pdf_path: str):
                 llm_model="gpt-4.1",
                 llm_prompt="Extract content in image and return markdown format",
             )
-            result = md.convert(file_path)
-            print(result.text_content)
+            result = md.convert(str(file_path))
+            logger.info(f"Converted page {index + 1}: {result.text_content[:100]}...")
 
             pdf_string += result.text_content
 
