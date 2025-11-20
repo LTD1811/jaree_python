@@ -2,14 +2,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class CustomBaseSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
 class Settings(CustomBaseSettings):
     # LLM
-    OPENAI_API_KEY: str
+    OPENAI_API_KEY: str = ""
     MODEL_NAME: str = "gpt-4.1"
 
     # Fastapi
@@ -17,7 +15,7 @@ class Settings(CustomBaseSettings):
     CORS_ORIGINS_REGEX: str | None = None
     CORS_HEADERS: list[str] = ["*"]
 
-    QDRANT_URL: str
+    QDRANT_URL: str = ""
 
 
 settings = Settings()

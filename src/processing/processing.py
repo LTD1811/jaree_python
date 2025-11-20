@@ -1,15 +1,16 @@
 import csv
 import io
+from pathlib import Path
 
 from loguru import logger
 
 
-def process_airtable_csv(
-    path: str, columns: list[str] = ["FullName", "PhoneNumber"]
-) -> list[str]:
+def process_airtable_csv(path: str, columns: list[str] | None = None) -> list[str]:
+    if columns is None:
+        columns = ["FullName", "PhoneNumber"]
+
     try:
-        with open(path, "r", encoding="utf-8-sig") as f:
-            text = f.read()
+        text = Path(path).read_text(encoding="utf-8-sig")
     except FileNotFoundError:
         logger.error(f"File not found: {path}")
         return []
@@ -47,7 +48,7 @@ def process_airtable_csv(
 def main():
     chunks = process_airtable_csv("data/Enquiries-Grid view.csv")
     for c in chunks:
-        print(c)
+        logger.info(c)
 
 
 if __name__ == "__main__":

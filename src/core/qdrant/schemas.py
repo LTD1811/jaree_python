@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from pydantic import BaseModel
@@ -20,4 +20,4 @@ class ChunkEmbedding(BaseModel):
 class RetrievedChunk(Metadata):
     id: str = ""
     score: float = 0.0
-    timestamp: datetime = now()
+    timestamp: datetime = field(default_factory=now)

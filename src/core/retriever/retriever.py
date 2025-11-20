@@ -1,5 +1,6 @@
 from src.core.embedding.embedding import openai_embedding
 from src.core.qdrant.qdrant_store import qdrant_store
+from src.core.qdrant.schemas import RetrievedChunk
 
 
 class ContextRetriever:
@@ -12,11 +13,11 @@ class ContextRetriever:
         query: str,
         collection: str,
         limit: int = 5,
-    ) -> str:
+    ) -> list[RetrievedChunk]:
         embedded_query = await self.embeddimg.get_embedding(query)
-        retrieved_docs = await self.qdrant.search(
+        results: list[RetrievedChunk] = await self.qdrant.search(
             query_vector=embedded_query,
             collection=collection,
             limit=limit,
         )
-        return retrieved_docs
+        return results

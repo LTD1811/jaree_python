@@ -18,10 +18,10 @@ class QdrantStore:
         self.client = AsyncQdrantClient(url=url)
 
     async def create_collection(self, collection: str, vector_size: int = VECTOR_SIZE):
-        collections = await self.client.get_collections()
-        collections = [c.name for c in collections.collections]
-        collections = set(collections)
-        if collection in collections:
+        collections_response = await self.client.get_collections()
+        collection_names = [c.name for c in collections_response.collections]
+        collection_set = set(collection_names)
+        if collection in collection_set:
             logger.info(f"collection {collection} already created")
         else:
             await self.client.create_collection(
@@ -34,18 +34,16 @@ class QdrantStore:
             logger.info(f"collection {collection} created")
 
     async def delete_collection(self, collection: str):
-        collections = await self.client.get_collections()
-        collections = [c.name for c in collections.collections]
-        collections = set(collections)
-        if collection in collections:
+        collections_response = await self.client.get_collections()
+        collection_names = [c.name for c in collections_response.collections]
+        collection_set = set(collection_names)
+        if collection in collection_set:
             await self.client.delete_collection(collection_name=collection)
             logger.info(f"successfully delete collection {collection}")
         else:
             logger.info(f"collection {collection} not found")
 
-    async def store_embeddings(
-        self, collection: str, embedded_documents: list[ChunkEmbedding]
-    ):
+    async def store_embeddings(self, collection: str, embedded_documents: list[ChunkEmbedding]):
         points = [
             PointStruct(
                 id=str(doc.id),
@@ -61,7 +59,6 @@ class QdrantStore:
         query_vector: list[float],
         collection: str,
         limit: int = 10,
-        **kwargs,
     ) -> list[RetrievedChunk]:
         filter = Filter()
         records = await self.client.search(
@@ -71,13 +68,13 @@ class QdrantStore:
             with_payload=True,
             with_vectors=False,
             query_filter=filter,
-            **kwargs,
         )
-        documents = [self.from_record(record) for record in records]
-        return documents
+        return [self.from_record(record) for record in records]
 
-    def from_record(self, point: ScoredPoint):
-        return RetrievedChunk(id=point.id, score=point.score, **point.payload)
+    def from_record(self, point: ScoredPoint) -> RetrievedChunk:
+        point_id = str(point.id) if isinstance(point.id, int) else point.id
+        payload = point.payload if point.payload else {}
+        return RetrievedChunk(id=point_id, score=point.score, **payload)
 
 
 qdrant_store = QdrantStore(settings.QDRANT_URL)
